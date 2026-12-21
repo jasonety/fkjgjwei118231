@@ -69,12 +69,12 @@
     /* Expand to full viewport on mobile; keep centered 6.7-inch frame on desktop */
     .device-frame {
       width: 100%;
-      height: 100dvh;
+      height: calc(100dvh - 0.75rem);
       max-width: 100%;
-      max-height: 100dvh;
+      max-height: calc(100dvh - 0.75rem);
       border-radius: 0;
       padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
     }
 
     @media (min-width: 640px) {
@@ -82,13 +82,13 @@
         width: 100%;
         max-width: 430px;
         height: 932px;
-        max-height: calc(100dvh - 2rem);
+        max-height: calc(100dvh - 2.5rem);
         border-radius: 46px;
       }
     }
   </style>
 </head>
-<body class="min-h-dvh flex items-center justify-center sm:p-4">
+<body class="min-h-dvh flex items-center justify-center pt-2 pb-4 sm:p-5">
 
   <!-- Responsive Mobile Frame Container -->
   <div class="device-frame bg-[#edf1f6] flex flex-col overflow-hidden sm:shadow-xl sm:border sm:border-white/70">
@@ -463,9 +463,6 @@
           </svg>
           <span>혜택알림</span>
         </button>
-        <div class="col-span-4 flex justify-center pt-2 pb-0.5">
-          <span class="w-28 h-1 rounded-full bg-[#4b5563]"></span>
-        </div>
       </nav>
     </div>
   </div>
