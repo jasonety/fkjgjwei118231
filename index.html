@@ -279,7 +279,7 @@
       <header class="bg-white px-4 py-2.5 flex items-center justify-between shrink-0 border-b border-[#e5e7eb]">
         <div class="flex items-center gap-1.5 min-w-0">
           <span id="gov24BrandText" class="text-[19px] font-extrabold tracking-tight text-[#111827] truncate">
-            정부<span class="text-[#1d4ed8]">24</span>
+            이름
           </span>
           <span class="text-[15px] font-semibold text-[#374151] shrink-0">님</span>
           <button id="govBrandGearBtn" type="button" aria-label="이름 변경" title="이름 변경" class="p-1 rounded-full text-[#6b7280] hover:text-[#111827] hover:bg-black/5 transition shrink-0">
@@ -423,6 +423,68 @@
             </div>
           </div>
         </section>
+
+        <!-- Featured Benefits / Subsidies Section -->
+        <section class="rounded-3xl bg-[#eef3fb] p-3.5 space-y-2.5 border border-[#dbeafe] shadow-[0_1px_4px_rgba(15,23,42,0.03)]">
+          <h2 class="text-[13.5px] font-bold text-[#334155] px-0.5">지금 봐야 할 혜택/보조금</h2>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-gov-shortcut="유아학비" class="gov-shortcut-btn rounded-2xl p-3 bg-gradient-to-br from-[#f6eefc] to-[#efe7fa] border border-white/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:ring-1 hover:ring-[#c4b5fd] transition flex items-end justify-between text-left gap-1.5">
+              <div class="min-w-0 space-y-1">
+                <p class="text-[12px] font-bold text-[#1e293b] leading-snug truncate">유아학비</p>
+                <p class="text-[11px] text-[#475569] leading-tight">현금(감면)</p>
+                <p class="text-[11px] text-[#475569] leading-tight">지급</p>
+              </div>
+              <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" class="shrink-0">
+                <circle cx="18" cy="15" r="7.5" fill="#fde68a" />
+                <path d="M11.5 13c1-4.5 11.5-4.5 13 0" fill="#7c2d12" />
+                <circle cx="15.5" cy="15" r="1" fill="#1e293b" />
+                <circle cx="20.5" cy="15" r="1" fill="#1e293b" />
+                <path d="M11 31c1.2-5 4.2-7.5 7-7.5s5.8 2.5 7 7.5z" fill="#ec4899" />
+              </svg>
+            </button>
+
+            <button type="button" data-gov-shortcut="전세보증금반환보증 보증료 지원" class="gov-shortcut-btn rounded-2xl p-3 bg-gradient-to-br from-[#faf2ec] to-[#f4ece6] border border-white/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:ring-1 hover:ring-[#fcd34d] transition flex items-end justify-between text-left gap-1.5">
+              <div class="min-w-0 space-y-1">
+                <p class="text-[12px] font-bold text-[#1e293b] leading-snug truncate">전세보증금반환보증 보증…</p>
+                <p class="text-[11px] text-[#475569] leading-tight">현금</p>
+                <p class="text-[11px] text-[#475569] leading-tight">지급</p>
+              </div>
+              <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" class="shrink-0">
+                <path d="M20 6h8v8l-11 11-8-8L20 6z" fill="#fbbf24" />
+                <circle cx="23.5" cy="12.5" r="1.8" fill="#ffffff" />
+                <text x="15" y="20" font-size="8" font-weight="700" fill="#92400e" text-anchor="middle">%</text>
+              </svg>
+            </button>
+
+            <button type="button" data-gov-shortcut="초중고 입학축하금 지원" class="gov-shortcut-btn rounded-2xl p-3 bg-gradient-to-br from-[#eaf5f3] to-[#e4f0f4] border border-white/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:ring-1 hover:ring-[#67e8f9] transition flex items-end justify-between text-left gap-1.5">
+              <div class="min-w-0 space-y-1">
+                <p class="text-[12px] font-bold text-[#1e293b] leading-snug">초중고 입학축하금 지원</p>
+                <p class="text-[11px] text-[#475569] leading-tight">현금 및</p>
+                <p class="text-[11px] text-[#475569] leading-tight">지역 바우처 제공</p>
+              </div>
+              <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" class="shrink-0">
+                <circle cx="18" cy="15" r="7" fill="#fed7aa" />
+                <path d="M12 13.5c1.5-4.5 10.5-4.5 12 0z" fill="#1e3a8a" />
+                <circle cx="15.7" cy="15.2" r="1" fill="#0f172a" />
+                <circle cx="20.3" cy="15.2" r="1" fill="#0f172a" />
+                <path d="M10.5 31c1.3-4.8 4.4-7 7.5-7s6.2 2.2 7.5 7z" fill="#2563eb" />
+              </svg>
+            </button>
+
+            <button type="button" data-gov-shortcut="근로장려금" class="gov-shortcut-btn rounded-2xl p-3 bg-gradient-to-br from-[#eceff9] to-[#e6ebf7] border border-white/80 shadow-[0_1px_3px_rgba(15,23,42,0.03)] hover:ring-1 hover:ring-[#93c5fd] transition flex items-end justify-between text-left gap-1.5">
+              <div class="min-w-0 space-y-1">
+                <p class="text-[12px] font-bold text-[#1e293b] leading-snug truncate">근로장려금</p>
+                <p class="text-[11px] text-[#475569] leading-tight">현금</p>
+                <p class="text-[11px] text-[#475569] leading-tight">지급</p>
+              </div>
+              <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" class="shrink-0">
+                <path d="M14 11h8l-2-4h-4l-2 4z" fill="#e11d48" />
+                <ellipse cx="18" cy="21" rx="8.5" ry="9" fill="#f43f5e" />
+                <path d="M15.5 18.5h5M18 18.5v5.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </section>
       </div>
 
       <!-- Bottom Navigation Bar -->
@@ -497,7 +559,7 @@
         </div>
         <div>
           <label for="inputGovBrand" class="block text-[#4b5563] mb-1">정부24 로고 이름</label>
-          <input id="inputGovBrand" type="text" placeholder="예: 정부24" class="w-full px-3 py-2 border border-[#d1d5db] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#14171f]" />
+          <input id="inputGovBrand" type="text" placeholder="예: 이름" class="w-full px-3 py-2 border border-[#d1d5db] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#14171f]" />
         </div>
       </div>
       <div class="flex gap-2 pt-1">
@@ -529,11 +591,11 @@
     const cardData = {
       name: '홍길동',
       idNumber: '070424-3286453',
-      address: '대전광역시 서구',
+      address: '대전광역시 서구 둔산로 100',
       issueDate: '2026년 2월 3일',
       issuer: '대전광역시청',
       govBrand: '정부24',
-      masked: false,
+      masked: true,
       photoSrc: ''
     };
 
@@ -762,7 +824,7 @@
     closeBrandModalBtn.addEventListener('click', closeBrandModal);
     cancelBrandModalBtn.addEventListener('click', closeBrandModal);
     saveBrandModalBtn.addEventListener('click', () => {
-      cardData.govBrand = quickBrandInput.value.trim() || '정부24';
+      cardData.govBrand = quickBrandInput.value.trim() || '이름';
       closeBrandModal();
       render();
     });
@@ -776,7 +838,7 @@
       pinLockScreen.classList.add('hidden');
       mobileIdScreen.classList.add('hidden');
       gov24Screen.classList.remove('hidden');
-      document.title = `${cardData.govBrand || '정부24'} - 메인화면`;
+      document.title = `${cardData.govBrand || '이름'} - 메인화면`;
     };
 
     const showMobileIdScreen = () => {
@@ -808,6 +870,26 @@
       return raw.slice(0, 6) + '*******';
     };
 
+    const formatAddress = (raw, masked) => {
+      const normalized = (raw || '').trim();
+      if (!masked || !normalized) return normalized;
+
+      const tokens = normalized.split(/\s+/);
+      if (tokens.length >= 2) {
+        const first = tokens[0];
+        const second = tokens[1];
+        const isRegionPrefix = /(특별시|광역시|특별자치시|도|특별자치도)$/.test(first);
+        const isSubArea = /(시|군|구)$/.test(second);
+        if (isRegionPrefix && isSubArea) {
+          return `${first} ${second}`;
+        }
+      }
+
+      const guMatch = normalized.match(/[가-힣]+구\b/);
+      if (guMatch) return guMatch[0];
+      return tokens[0] || normalized;
+    };
+
     const renderGovBrand = () => {
       const brand = (cardData.govBrand || '정부24').trim();
       if (brand === '정부24') {
@@ -819,16 +901,17 @@
 
     const render = () => {
       const formattedId = formatIdNumber(cardData.idNumber, cardData.masked);
+      const formattedAddress = formatAddress(cardData.address, cardData.masked);
 
       document.title = '모바일 신분증 - 주민등록증';
       displayName.textContent = cardData.name;
       idNumberText.textContent = formattedId;
-      addressText.textContent = cardData.address;
+      addressText.textContent = formattedAddress;
       issueDateText.textContent = cardData.issueDate;
       issuerText.textContent = cardData.issuer;
 
       qrIdText.textContent = formattedId;
-      qrAddressText.textContent = cardData.address;
+      qrAddressText.textContent = formattedAddress;
       qrIssueDateText.textContent = cardData.issueDate;
       qrIssuerText.textContent = cardData.issuer;
 
@@ -912,7 +995,7 @@
       cardData.address = document.getElementById('inputAddress').value.trim() || '대전광역시 서구';
       cardData.issueDate = document.getElementById('inputIssueDate').value.trim() || '2026년 2월 3일';
       cardData.issuer = document.getElementById('inputIssuer').value.trim() || '대전광역시청';
-      cardData.govBrand = document.getElementById('inputGovBrand').value.trim() || '정부24';
+      cardData.govBrand = document.getElementById('inputGovBrand').value.trim() || '이름';
       closeModal();
       render();
     });
