@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>모바일 신분증 - 주민등록증</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #edf1f6;
+      --bg-card: #ffffff;
+      --bg-muted: #f1f3f5;
+      --text-primary: #14171f;
+      --text-muted: #6b7280;
+      --border-subtle: #e5e7eb;
+      --accent-dark: #14171f;
+      --timer-from: #2563eb;
+      --timer-to: #06b6d4;
+    }
+
+    /* Animated cyan-to-purple gradient bar for capture-prevention banner */
+    .capture-guard-bar {
+      background: linear-gradient(90deg, #28c2d7 0%, #3b82f6 52%, #7c5dfa 100%);
+      background-size: 200% 100%;
+      animation: captureGradientShift 5s ease-in-out infinite;
+    }
+
+    @keyframes captureGradientShift {
+      0%, 100% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    /* Seamless horizontal marquee for the capture-prevention message */
+    .capture-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: captureMarqueeScroll 20s linear infinite;
+    }
+
+    .capture-marquee-item {
+      flex-shrink: 0;
+      padding-right: 3.5rem;
+      white-space: nowrap;
+    }
+
+    @keyframes captureMarqueeScroll {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+  <!-- 9:16 Mobile Frame Container -->
+  <div class="w-full max-w-[390px] aspect-[9/16] max-h-[840px] bg-[#edf1f6] rounded-[28px] flex flex-col overflow-hidden shadow-xl border border-white/70">
+
+    <!-- Mobile ID Screen -->
+    <div id="mobileIdScreen" class="hidden flex-1 flex flex-col min-h-0">
+      <!-- Top Header -->
+      <header class="flex items-center justify-between px-5 py-4 shrink-0">
+        <button id="backBtn" type="button" aria-label="뒤로가기" class="p-1.5 -ml-1.5 rounded-full text-[#14171f]/70 hover:bg-black/5 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+
+        <h1 class="text-[16px] font-semibold tracking-tight text-[#14171f]">모바일 신분증</h1>
+
+        <button id="openEditBtn" type="button" aria-label="정보 수정" class="p-1.5 -mr-1.5 rounded-full text-[#6b7280] opacity-0 hover:bg-black/5 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path>
+            <path d="m15 5 4 4"></path>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Tab Bar -->
+      <div class="px-5 shrink-0">
+        <div class="inline-block px-3 py-1.5 text-[13px] font-semibold text-[#14171f] border-b-2 border-[#14171f]">
+          주민등록증
+        </div>
+      </div>
+
+      <!-- Main Card Area -->
+      <div class="flex-1 px-4 py-4 overflow-y-auto flex flex-col">
+        <div class="bg-white rounded-3xl shadow-[0_2px_24px_rgba(0,0,0,0.05)] overflow-hidden flex-1 flex flex-col justify-between">
+
+          <!-- Top Profile Section -->
+          <div>
+            <div class="px-6 pt-8 pb-5 flex flex-col items-center">
+              <button id="photoUploadTrigger" type="button" title="클릭하여 사진 변경" class="relative mb-3.5 group focus:outline-none">
+                <div class="w-[104px] h-[134px] rounded-xl overflow-hidden bg-[#f1f3f5] shadow-sm ring-1 ring-black/5 flex items-center justify-center">
+                  <img id="profileImage" src="" alt="프로필 사진" class="hidden w-full h-full object-cover" />
+                  <svg id="photoPlaceholder" xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="text-[#9ca3af] group-hover:text-[#6b7280] transition">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </div>
+                <input id="photoInput" type="file" accept="image/*" class="hidden" />
+              </button>
+
+              <h2 id="displayName" class="text-[19px] font-bold text-[#14171f] tracking-tight">홍길동</h2>
+            </div>
+
+            <div class="mx-6 h-[1px] bg-[#eceef2]"></div>
+
+            <!-- Default Details View -->
+            <div id="detailsView" class="px-6 py-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-3">
+                <span id="idNumberText" class="text-[15px] font-medium text-[#14171f] tracking-[0.03em]">070424-3286453</span>
+                <button id="maskToggleBtn" type="button" role="switch" aria-checked="false" aria-label="번호 마스킹 전환" class="relative w-12 h-7 rounded-full bg-[#d1d5db] transition-colors duration-200 p-0.5 shrink-0 focus:outline-none">
+                  <span id="maskToggleThumb" class="block w-6 h-6 rounded-full bg-[#1f2937] shadow transition-transform duration-200 translate-x-0"></span>
+                </button>
+              </div>
+
+              <p id="addressText" class="text-[14px] text-[#14171f]">대전광역시 서구</p>
+
+              <div class="pt-0.5">
+                <p id="issueDateText" class="text-[14px] text-[#14171f]">2026년 2월 3일</p>
+                <p id="issuerText" class="text-[12px] text-[#9ca3af] mt-0.5">대전광역시청</p>
+              </div>
+            </div>
+
+            <!-- QR View (Hidden by default) -->
+            <div id="qrView" class="hidden px-6 py-5 space-y-4">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex-1 min-w-0 space-y-2">
+                  <p id="qrIdText" class="text-[14px] font-medium text-[#14171f] tracking-[0.03em]">070424-3286453</p>
+                  <p id="qrAddressText" class="text-[13px] text-[#14171f]">대전광역시 서구</p>
+                  <div>
+                    <p id="qrIssueDateText" class="text-[13px] text-[#14171f]">2026년 2월 3일</p>
+                    <p id="qrIssuerText" class="text-[11px] text-[#9ca3af] mt-0.5">대전광역시청</p>
+                  </div>
+                </div>
+                <div class="shrink-0">
+                  <svg height="88" width="88" viewBox="0 0 45 45" role="img" aria-label="QR 코드">
+                    <path fill="transparent" d="M0,0 h45v45H0z" shape-rendering="crispEdges"></path>
+                    <path fill="#14171f" d="M0 0h7v1H0zM9 0h1v1H9zM11 0h2v1H11zM16 0h3v1H16zM20 0h1v1H20zM29 0h3v1H29zM36 0h1v1H36zM38,0 h7v1H38zM0 1h1v1H0zM6 1h1v1H6zM8 1h1v1H8zM10 1h3v1H10zM15 1h2v1H15zM18 1h4v1H18zM24 1h3v1H24zM28 1h2v1H28zM31 1h1v1H31zM33 1h1v1H33zM35 1h1v1H35zM38 1h1v1H38zM44,1 h1v1H44zM0 2h1v1H0zM2 2h3v1H2zM6 2h1v1H6zM10 2h1v1H10zM13 2h1v1H13zM16 2h1v1H16zM20 2h1v1H20zM22 2h1v1H22zM24 2h2v1H24zM27 2h2v1H27zM30 2h4v1H30zM35 2h1v1H35zM38 2h1v1H38zM40 2h3v1H40zM44,2 h1v1H44zM0 3h1v1H0zM2 3h3v1H2zM6 3h1v1H6zM8 3h1v1H8zM13 3h2v1H13zM18 3h1v1H18zM20 3h4v1H20zM25 3h2v1H25zM29 3h1v1H29zM33 3h1v1H33zM35 3h2v1H35zM38 3h1v1H38zM40 3h3v1H40zM44,3 h1v1H44zM0 4h1v1H0zM2 4h3v1H2zM6 4h1v1H6zM11 4h1v1H11zM14 4h4v1H14zM20 4h5v1H20zM27 4h2v1H27zM30 4h1v1H30zM34 4h3v1H34zM38 4h1v1H38zM40 4h3v1H40zM44,4 h1v1H44zM0 5h1v1H0zM6 5h1v1H6zM8 5h2v1H8zM11 5h1v1H11zM15 5h1v1H15zM17 5h1v1H17zM20 5h1v1H20zM24 5h1v1H24zM26 5h2v1H26zM33 5h1v1H33zM38 5h1v1H38zM44,5 h1v1H44zM0 6h7v1H0zM8 6h1v1H8zM10 6h1v1H10zM12 6h1v1H12zM14 6h1v1H14zM16 6h1v1H16zM18 6h1v1H18zM20 6h1v1H20zM22 6h1v1H22zM24 6h1v1H24zM26 6h1v1H26zM28 6h1v1H28zM30 6h1v1H30zM32 6h1v1H32zM34 6h1v1H34zM36 6h1v1H36zM38,6 h7v1H38zM9 7h3v1H9zM13 7h1v1H13zM18 7h3v1H18zM24 7h1v1H24zM27 7h2v1H27zM30 7h1v1H30zM32 7h2v1H32zM0 8h5v1H0zM6 8h5v1H6zM17 8h1v1H17zM19 8h9v1H19zM31 8h1v1H31zM33 8h2v1H33zM37 8h1v1H37zM39 8h1v1H39zM41 8h1v1H41zM43 8h1v1H43zM3 9h2v1H3zM7 9h1v1H7zM9 9h1v1H9zM12 9h2v1H12zM15 9h1v1H15zM21 9h1v1H21zM24 9h1v1H24zM27 9h1v1H27zM30 9h1v1H30zM32 9h2v1H32zM36 9h1v1H36zM38 9h1v1H38zM41 9h2v1H41zM44,9 h1v1H44zM4 10h4v1H4zM9 10h2v1H9zM12 10h3v1H12zM21 10h2v1H21zM25 10h2v1H25zM33 10h4v1H33zM39 10h5v1H39zM0 11h1v1H0zM3 11h1v1H3zM5 11h1v1H5zM9 11h1v1H9zM12 11h1v1H12zM15 11h1v1H15zM20 11h1v1H20zM24 11h1v1H24zM28 11h1v1H28zM30 11h4v1H30zM37 11h1v1H37zM40 11h1v1H40zM44,11 h1v1H44zM3 12h1v1H3zM6 12h2v1H6zM9 12h2v1H9zM12 12h1v1H12zM14 12h1v1H14zM16 12h1v1H16zM18 12h1v1H18zM21 12h2v1H21zM24 12h1v1H24zM26 12h1v1H26zM33 12h3v1H33zM37 12h1v1H37zM43,12 h2v1H43zM1 13h2v1H1zM4 13h1v1H4zM7 13h1v1H7zM9 13h1v1H9zM13 13h1v1H13zM15 13h2v1H15zM19 13h4v1H19zM28 13h1v1H28zM30 13h1v1H30zM32 13h2v1H32zM36 13h2v1H36zM40 13h1v1H40zM42,13 h3v1H42zM2 14h8v1H2zM11 14h7v1H11zM19 14h4v1H19zM24 14h3v1H24zM28 14h1v1H28zM31 14h2v1H31zM34 14h1v1H34zM38 14h2v1H38zM41 14h2v1H41zM44,14 h1v1H44zM0 15h4v1H0zM5 15h1v1H5zM8 15h1v1H8zM12 15h1v1H12zM14 15h3v1H14zM18 15h2v1H18zM21 15h2v1H21zM28 15h1v1H28zM30 15h1v1H30zM32 15h1v1H32zM34 15h1v1H34zM36 15h3v1H36zM41 15h2v1H41zM44,15 h1v1H44zM3 16h2v1H3zM6 16h2v1H6zM9 16h1v1H9zM13 16h3v1H13zM19 16h2v1H19zM22 16h1v1H22zM24 16h1v1H24zM26 16h2v1H26zM31 16h1v1H31zM33 16h1v1H33zM35 16h3v1H35zM39 16h2v1H39zM44,16 h1v1H44zM0 17h1v1H0zM3 17h2v1H3zM7 17h2v1H7zM10 17h1v1H10zM16 17h2v1H16zM21 17h1v1H21zM27 17h2v1H27zM30 17h2v1H30zM33 17h1v1H33zM37 17h2v1H37zM41 17h1v1H41zM44,17 h1v1H44zM0 18h1v1H0zM2 18h1v1H2zM6 18h1v1H6zM8 18h1v1H8zM10 18h2v1H10zM13 18h1v1H13zM15 18h2v1H15zM18 18h1v1H18zM20 18h1v1H20zM25 18h3v1H25zM29 18h1v1H29zM31 18h5v1H31zM38 18h1v1H38zM40 18h1v1H40zM42 18h2v1H42zM2 19h4v1H2zM7 19h1v1H7zM9 19h1v1H9zM12 19h3v1H12zM16 19h1v1H16zM19 19h2v1H19zM24 19h1v1H24zM26 19h2v1H26zM29 19h1v1H29zM32 19h2v1H32zM35 19h1v1H35zM37 19h1v1H37zM40 19h1v1H40zM42 19h1v1H42zM44,19 h1v1H44zM1 20h1v1H1zM3 20h10v1H3zM14 20h4v1H14zM19 20h6v1H19zM26 20h1v1H26zM30 20h1v1H30zM33 20h2v1H33zM36 20h5v1H36zM0 21h5v1H0zM8 21h2v1H8zM11 21h1v1H11zM14 21h1v1H14zM16 21h1v1H16zM20 21h1v1H20zM24 21h1v1H24zM30 21h1v1H30zM32 21h2v1H32zM35 21h2v1H35zM40 21h2v1H40zM44,21 h1v1H44zM1 22h2v1H1zM4 22h1v1H4zM6 22h1v1H6zM8 22h1v1H8zM12 22h1v1H12zM15 22h1v1H15zM18 22h3v1H18zM22 22h1v1H22zM24 22h1v1H24zM26 22h1v1H26zM34 22h1v1H34zM36 22h1v1H36zM38 22h1v1H38zM40,22 h5v1H40zM0 23h2v1H0zM4 23h1v1H4zM8 23h3v1H8zM12 23h2v1H12zM19 23h2v1H19zM24 23h1v1H24zM26 23h1v1H26zM28 23h1v1H28zM32 23h2v1H32zM36 23h1v1H36zM40 23h3v1H40zM0 24h1v1H0zM3 24h6v1H3zM10 24h1v1H10zM12 24h1v1H12zM19 24h6v1H19zM27 24h1v1H27zM31 24h1v1H31zM33 24h8v1H33zM43,24 h2v1H43zM0 25h2v1H0zM4 25h1v1H4zM9 25h3v1H9zM13 25h1v1H13zM15 25h1v1H15zM19 25h5v1H19zM27 25h1v1H27zM30 25h2v1H30zM37 25h1v1H37zM42 25h1v1H42zM44,25 h1v1H44zM0 26h1v1H0zM3 26h5v1H3zM9 26h1v1H9zM13 26h2v1H13zM20 26h1v1H20zM25 26h2v1H25zM31 26h1v1H31zM34 26h1v1H34zM36 26h2v1H36zM40 26h1v1H40zM0 27h2v1H0zM3 27h1v1H3zM7 27h2v1H7zM10 27h2v1H10zM13 27h1v1H13zM15 27h1v1H15zM17 27h1v1H17zM20 27h2v1H20zM24 27h1v1H24zM27 27h2v1H27zM30 27h4v1H30zM36 27h1v1H36zM39 27h1v1H39zM42,27 h3v1H42zM0 28h4v1H0zM6 28h1v1H6zM9 28h2v1H9zM13 28h3v1H13zM21 28h3v1H21zM26 28h1v1H26zM33 28h1v1H33zM35 28h1v1H35zM38 28h3v1H38zM44,28 h1v1H44zM0 29h1v1H0zM3 29h1v1H3zM7 29h1v1H7zM9 29h3v1H9zM14 29h3v1H14zM18 29h2v1H18zM24 29h3v1H24zM29 29h2v1H29zM33 29h1v1H33zM35 29h2v1H35zM38 29h1v1H38zM40 29h4v1H40zM0 30h2v1H0zM5 30h3v1H5zM10 30h1v1H10zM12 30h4v1H12zM17 30h1v1H17zM19 30h2v1H19zM26 30h1v1H26zM34 30h3v1H34zM38 30h5v1H38zM44,30 h1v1H44zM1 31h3v1H1zM9 31h1v1H9zM12 31h1v1H12zM14 31h2v1H14zM17 31h5v1H17zM23 31h1v1H23zM25 31h1v1H25zM28 31h1v1H28zM30 31h4v1H30zM35 31h1v1H35zM37 31h3v1H37zM42 31h1v1H42zM1 32h3v1H1zM5 32h4v1H5zM10 32h6v1H10zM18 32h1v1H18zM24 32h1v1H24zM26 32h2v1H26zM31 32h1v1H31zM33 32h2v1H33zM36 32h2v1H36zM40 32h1v1H40zM43 32h1v1H43zM0 33h1v1H0zM2 33h2v1H2zM5 33h1v1H5zM7 33h2v1H7zM10 33h1v1H10zM12 33h1v1H12zM16 33h1v1H16zM19 33h4v1H19zM24 33h1v1H24zM27 33h1v1H27zM30 33h1v1H30zM32 33h1v1H32zM41 33h1v1H41zM43,33 h2v1H43zM4 34h1v1H4zM6 34h1v1H6zM10 34h8v1H10zM21 34h1v1H21zM23 34h1v1H23zM25 34h3v1H25zM29 34h1v1H29zM31 34h4v1H31zM36 34h2v1H36zM42 34h2v1H42zM1 35h4v1H1zM7 35h3v1H7zM12 35h1v1H12zM16 35h1v1H16zM18 35h2v1H18zM24 35h1v1H24zM26 35h1v1H26zM28 35h1v1H28zM31 35h3v1H31zM35 35h1v1H35zM38 35h3v1H38zM42 35h2v1H42zM0 36h1v1H0zM3 36h2v1H3zM6 36h2v1H6zM14 36h3v1H14zM20 36h7v1H20zM29 36h2v1H29zM33 36h8v1H33zM43,36 h2v1H43zM8 37h1v1H8zM10 37h1v1H10zM12 37h1v1H12zM15 37h2v1H15zM18 37h3v1H18zM24 37h1v1H24zM26 37h1v1H26zM28 37h3v1H28zM32 37h2v1H32zM36 37h1v1H36zM40 37h1v1H40zM42 37h1v1H42zM0 38h7v1H0zM8 38h1v1H8zM12 38h1v1H12zM15 38h1v1H15zM18 38h1v1H18zM20 38h1v1H20zM22 38h1v1H22zM24 38h1v1H24zM27 38h1v1H27zM29 38h1v1H29zM31 38h2v1H31zM34 38h1v1H34zM36 38h1v1H36zM38 38h1v1H38zM40 38h1v1H40zM44,38 h1v1H44zM0 39h1v1H0zM6 39h1v1H6zM10 39h2v1H10zM13 39h1v1H13zM16 39h1v1H16zM20 39h1v1H20zM24 39h2v1H24zM28 39h1v1H28zM30 39h1v1H30zM36 39h1v1H36zM40 39h1v1H40zM42 39h1v1H42zM0 40h1v1H0zM2 40h3v1H2zM6 40h1v1H6zM8 40h2v1H8zM12 40h1v1H12zM15 40h1v1H15zM17 40h8v1H17zM27 40h1v1H27zM30 40h2v1H30zM35 40h7v1H35zM43,40 h2v1H43zM0 41h1v1H0zM2 41h3v1H2zM6 41h1v1H6zM8 41h1v1H8zM10 41h2v1H10zM13 41h1v1H13zM15 41h1v1H15zM17 41h1v1H17zM22 41h3v1H22zM28 41h1v1H28zM30 41h3v1H30zM35 41h1v1H35zM38 41h3v1H38zM42 41h1v1H42zM0 42h1v1H0zM2 42h3v1H2zM6 42h1v1H6zM8 42h1v1H8zM10 42h1v1H10zM14 42h1v1H14zM18 42h9v1H18zM29 42h1v1H29zM31 42h1v1H31zM33 42h4v1H33zM39 42h1v1H39zM44,42 h1v1H44zM0 43h1v1H0zM6 43h1v1H6zM8 43h1v1H8zM11 43h1v1H11zM13 43h2v1H13zM16 43h1v1H16zM18 43h3v1H18zM24 43h3v1H24zM28 43h1v1H28zM30 43h1v1H30zM32 43h1v1H32zM35 43h2v1H35zM38 43h5v1H38zM0 44h7v1H0zM8 44h2v1H8zM11 44h2v1H11zM14 44h4v1H14zM19 44h1v1H19zM21 44h1v1H21zM29 44h1v1H29zM33 44h2v1H33zM36 44h5v1H36zM43 44h1v1H43z" shape-rendering="crispEdges"></path>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="pt-1">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] text-[#6b7280]">남은 시간</span>
+                  <span id="timerText" class="text-[12px] font-medium text-[#14171f]">60 초</span>
+                </div>
+                <div class="h-[4px] w-full bg-[#e5e7eb] rounded-full overflow-hidden">
+                  <div id="timerBar" class="h-full rounded-full transition-all duration-1000 ease-linear" style="width: 100%; background: linear-gradient(90deg, var(--timer-from), var(--timer-to));"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Button -->
+          <div class="px-6 pb-6 pt-2">
+            <button id="toggleQrBtn" type="button" class="w-full py-4 rounded-2xl text-[15px] font-semibold bg-[#14171f] hover:bg-[#222733] active:scale-[0.99] text-white transition">
+              QR 정보 표시
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Bottom Capture-Prevention Banner -->
+      <div class="capture-guard-bar h-11 shrink-0 flex items-center overflow-hidden select-none" aria-label="주민등록증 이미지 위·변조 및 부정사용 금지 (위반 시 3년 이하의 징역 또는 3천만원 이하의 벌금)">
+        <div class="capture-marquee-track text-white/80 text-[13px] font-medium tracking-tight">
+          <span class="capture-marquee-item">주민등록증 이미지 위·변조 및 부정사용 금지 (위반 시 3년 이하의 징역 또는 3천만원 이하의 벌금)</span>
+          <span class="capture-marquee-item">주민등록증 이미지 위·변조 및 부정사용 금지 (위반 시 3년 이하의 징역 또는 3천만원 이하의 벌금)</span>
+          <span class="capture-marquee-item">주민등록증 이미지 위·변조 및 부정사용 금지 (위반 시 3년 이하의 징역 또는 3천만원 이하의 벌금)</span>
+          <span class="capture-marquee-item">주민등록증 이미지 위·변조 및 부정사용 금지 (위반 시 3년 이하의 징역 또는 3천만원 이하의 벌금)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gov24 Mobile ID PIN Lock Screen -->
+    <div id="pinLockScreen" class="hidden flex-1 flex flex-col min-h-0 bg-white">
+      <!-- Top Header -->
+      <header class="flex items-center justify-end px-5 py-4 shrink-0">
+        <button id="pinBackBtn" type="button" aria-label="닫기" class="p-1.5 -mr-1.5 rounded-full text-[#1f2937] hover:bg-black/5 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Prompt Area -->
+      <div class="flex-1 flex flex-col items-center pt-10 px-6 text-center">
+        <p id="pinTitleText" class="text-[20px] font-bold leading-snug tracking-tight text-[#111827] whitespace-pre-line">모바일 신분증 앱 비밀번호
+6자리를 입력하세요</p>
+
+        <!-- 6-dot PIN Indicator -->
+        <div id="pinDots" class="flex items-center justify-center gap-3 mt-7" aria-label="비밀번호 입력 현황">
+          <span class="pin-dot w-3.5 h-3.5 rounded-full bg-[#9ca3af] transition-all"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full bg-[#9ca3af] transition-all"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full bg-[#9ca3af] transition-all"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full bg-[#9ca3af] transition-all"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full bg-[#9ca3af] transition-all"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full bg-[#9ca3af] transition-all"></span>
+        </div>
+
+        <p id="pinErrorText" class="min-h-[18px] mt-3 text-[12px] font-medium text-[#dc2626]"></p>
+        <button id="pinClearAllBtn" type="button" class="mt-2 px-3 py-1 rounded-full text-[12px] font-medium text-[#6b7280] hover:text-[#111827] hover:bg-[#f3f4f6] transition">
+          전체삭제
+        </button>
+      </div>
+
+      <!-- PASS Style Numeric Keypad -->
+      <div class="bg-white border-t border-[#eceef2] shrink-0">
+        <div id="pinKeypad" class="grid grid-cols-3 divide-x divide-y divide-[#f1f3f5]"></div>
+      </div>
+    </div>
+
+    <!-- Gov24 Main Screen (Shown when back button is pressed) -->
+    <div id="gov24Screen" class="flex-1 flex flex-col min-h-0 bg-[#f6f8fc]">
+      <!-- Top Official Banner -->
+      <div class="bg-[#e8edf5] px-3.5 py-2 flex items-center justify-center gap-1.5 shrink-0 border-b border-[#dbe2ec]">
+        <svg width="16" height="11" viewBox="0 0 24 16" aria-hidden="true" class="shrink-0 rounded-[1px] shadow-[0_0_0_0.5px_rgba(0,0,0,0.15)]">
+          <rect width="24" height="16" fill="#ffffff" />
+          <circle cx="12" cy="8" r="3.6" fill="#cd2e3a" />
+          <path d="M8.4 8a3.6 3.6 0 0 0 7.2 0 1.8 1.8 0 0 1-3.6 0 1.8 1.8 0 0 0-3.6 0z" fill="#0047a0" />
+          <g stroke="#111827" stroke-width="1.1" stroke-linecap="round">
+            <line x1="4.2" y1="3.4" x2="6.3" y2="4.8" />
+            <line x1="3.5" y1="4.5" x2="5.6" y2="5.9" />
+            <line x1="17.7" y1="11.2" x2="19.8" y2="12.6" />
+            <line x1="18.4" y1="10.1" x2="20.5" y2="11.5" />
+            <line x1="17.7" y1="4.8" x2="19.8" y2="3.4" />
+            <line x1="18.4" y1="5.9" x2="20.5" y2="4.5" />
+            <line x1="3.5" y1="11.5" x2="5.6" y2="10.1" />
+            <line x1="4.2" y1="12.6" x2="6.3" y2="11.2" />
+          </g>
+        </svg>
+        <p class="text-[12px] font-medium text-[#374151] text-center truncate">
+          이 누리집은 대한민국 공식 전자정부 누리집입니다.
+        </p>
+      </div>
+
+      <!-- Brand & Action Header -->
+      <header class="bg-white px-4 py-2.5 flex items-center justify-between shrink-0 border-b border-[#e5e7eb]">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="gov24BrandText" class="text-[19px] font-extrabold tracking-tight text-[#111827] truncate">
+            정부<span class="text-[#1d4ed8]">24</span>
+          </span>
+          <span class="text-[15px] font-semibold text-[#374151] shrink-0">님</span>
+          <button id="govBrandGearBtn" type="button" aria-label="이름 변경" title="이름 변경" class="p-1 rounded-full text-[#6b7280] hover:text-[#111827] hover:bg-black/5 transition shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"></path>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3.5 text-[#1f2937] shrink-0">
+          <button type="button" data-gov-shortcut="전체메뉴" class="gov-shortcut-btn flex flex-col items-center gap-0.5 text-[10px] font-medium hover:text-[#1d4ed8] transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <span>전체메뉴</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Notice Strip -->
+      <button type="button" data-gov-shortcut="공지사항" class="gov-shortcut-btn bg-white px-4 py-2 border-b border-[#e5e7eb] flex items-center justify-between text-left shrink-0 hover:bg-[#f8fafc] transition">
+        <span class="flex items-center gap-1.5 text-[11.5px] font-medium text-[#1f2937]">
+          <span aria-hidden="true">🔔</span>
+          <span>공지사항 확인하기</span>
+        </span>
+        <span class="text-[#6b7280] text-[13px]">&gt;</span>
+      </button>
+
+      <!-- Scrollable Content -->
+      <div class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3">
+        <!-- Mascot + Blue Pill Search Bar -->
+        <div class="bg-white rounded-full border-[2px] border-[#1d4ed8] pl-1.5 pr-3.5 py-1.5 flex items-center gap-2 shadow-[0_2px_10px_rgba(29,78,216,0.08)]">
+          <div class="w-8 h-8 rounded-full bg-[#e0f2fe] flex items-center justify-center shrink-0 border border-[#bae6fd]" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 28 28">
+              <ellipse cx="9.5" cy="6.5" rx="2.3" ry="5.2" fill="#38bdf8" transform="rotate(-12 9.5 6.5)" />
+              <ellipse cx="18.5" cy="6.5" rx="2.3" ry="5.2" fill="#38bdf8" transform="rotate(12 18.5 6.5)" />
+              <circle cx="14" cy="16" r="7.5" fill="#ffffff" stroke="#0284c7" stroke-width="1.4" />
+              <circle cx="11.4" cy="15.5" r="1.2" fill="#0f172a" />
+              <circle cx="16.6" cy="15.5" r="1.2" fill="#0f172a" />
+              <path d="M11.8 18.8c1.3 1.1 3.1 1.1 4.4 0" stroke="#0284c7" stroke-width="1.3" fill="none" stroke-linecap="round" />
+            </svg>
+          </div>
+          <input id="gov24SearchInput" type="text" placeholder="안녕하세요. 무엇을 알고 싶으세요?" class="w-full text-[12.5px] text-[#111827] placeholder:text-[#6b7280] bg-transparent focus:outline-none" />
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+            <circle cx="11" cy="11" r="7.5"></circle>
+            <path d="m20 20-3.8-3.8"></path>
+          </svg>
+        </div>
+
+        <!-- Frequent Services Panel -->
+        <section class="rounded-3xl bg-[#eaf2fc] p-3.5 space-y-2.5 border border-[#dbeafe]">
+          <div class="flex items-center justify-between px-0.5">
+            <h2 class="text-[14px] font-bold text-[#111827]">자주 찾는 서비스</h2>
+            <button id="gov24BackToCardBtn" type="button" aria-label="모바일 신분증으로 이동" class="w-6 h-6 rounded-full flex items-center justify-center text-[#111827] hover:bg-black/5 text-[18px] leading-none transition">
+              +
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-gov-shortcut="토지(임야)대장" class="gov-shortcut-btn bg-white rounded-2xl px-3 py-3 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:ring-1 hover:ring-[#93c5fd] transition flex items-center justify-between text-left gap-1.5">
+              <span class="text-[12px] font-semibold text-[#1f2937] truncate">토지(임야)대장</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 32 32" aria-hidden="true" class="shrink-0">
+                <path d="M7 4h11l6 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fb8c63" />
+                <path d="M18 4l6 6h-4a2 2 0 0 1-2-2V4z" fill="#ffc2a8" />
+                <rect x="15.5" y="17.5" width="12.5" height="7" rx="1.4" fill="#2589ff" />
+                <rect x="18" y="21.5" width="7.5" height="6.5" rx="0.8" fill="#e0f2fe" />
+              </svg>
+            </button>
+
+            <button type="button" data-gov-shortcut="주민등록등본(초본)" class="gov-shortcut-btn bg-white rounded-2xl px-3 py-3 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:ring-1 hover:ring-[#93c5fd] transition flex items-center justify-between text-left gap-1.5">
+              <span class="text-[12px] font-semibold text-[#1f2937] truncate">주민등록등본(초...</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 32 32" aria-hidden="true" class="shrink-0">
+                <path d="M7 4h11l6 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fb8c63" />
+                <path d="M18 4l6 6h-4a2 2 0 0 1-2-2V4z" fill="#ffc2a8" />
+                <rect x="15.5" y="17.5" width="12.5" height="7" rx="1.4" fill="#2589ff" />
+                <rect x="18" y="21.5" width="7.5" height="6.5" rx="0.8" fill="#e0f2fe" />
+              </svg>
+            </button>
+
+            <button type="button" data-gov-shortcut="자동차등록원부" class="gov-shortcut-btn bg-white rounded-2xl px-3 py-3 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:ring-1 hover:ring-[#93c5fd] transition flex items-center justify-between text-left gap-1.5">
+              <span class="text-[12px] font-semibold text-[#1f2937] truncate">자동차등록원부</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 32 32" aria-hidden="true" class="shrink-0">
+                <rect x="6" y="6" width="20" height="20" rx="3" fill="#dbeafe" />
+                <path d="M10 12h8M10 16h6" stroke="#2563eb" stroke-width="2" stroke-linecap="round" />
+                <path d="m19 21 5-5 2 2-5 5-2.5.5z" fill="#f59e0b" />
+              </svg>
+            </button>
+
+            <button type="button" data-gov-shortcut="건축물대장" class="gov-shortcut-btn bg-white rounded-2xl px-3 py-3 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:ring-1 hover:ring-[#93c5fd] transition flex items-center justify-between text-left gap-1.5">
+              <span class="text-[12px] font-semibold text-[#1f2937] truncate">건축물대장</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 32 32" aria-hidden="true" class="shrink-0">
+                <path d="M7 4h11l6 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fb8c63" />
+                <path d="M18 4l6 6h-4a2 2 0 0 1-2-2V4z" fill="#ffc2a8" />
+                <rect x="15.5" y="17.5" width="12.5" height="7" rx="1.4" fill="#2589ff" />
+                <rect x="18" y="21.5" width="7.5" height="6.5" rx="0.8" fill="#e0f2fe" />
+              </svg>
+            </button>
+
+            <button type="button" data-gov-shortcut="가족관계증명서" class="gov-shortcut-btn bg-white rounded-2xl px-3 py-3 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:ring-1 hover:ring-[#93c5fd] transition flex items-center justify-between text-left gap-1.5">
+              <span class="text-[12px] font-semibold text-[#1f2937] truncate">가족관계증명서</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </button>
+
+            <button type="button" data-gov-shortcut="신분증" class="gov-shortcut-btn bg-white rounded-2xl px-3 py-3 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:ring-1 hover:ring-[#93c5fd] transition flex items-center justify-between text-left gap-1.5">
+              <span class="text-[12px] font-semibold text-[#1f2937] truncate">모바일 신분증</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" class="shrink-0">
+                <rect x="3" y="5" width="18" height="14" rx="2.5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6" />
+                <circle cx="8.5" cy="11" r="2" fill="#1d4ed8" />
+                <path d="M5.5 16c.8-1.4 2-2 3-2s2.2.6 3 2" stroke="#1d4ed8" stroke-width="1.5" stroke-linecap="round" />
+                <path d="M13.5 10.5h5M13.5 14h3.5" stroke="#1d4ed8" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- Benefits Section -->
+        <section class="rounded-3xl bg-white p-3.5 space-y-2.5 border border-[#e5e7eb] shadow-[0_1px_4px_rgba(15,23,42,0.03)]">
+          <div class="flex items-center gap-1 text-[13.5px] font-bold text-[#111827]">
+            <span>혜택알리미</span>
+            <span class="text-[#6b7280]">&gt;</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-xl px-3 py-3 bg-[#f9e9ec] text-[11.5px] font-semibold text-[#1f2937] truncate">
+              급한 생활비, 대출 연…
+            </div>
+            <div class="rounded-xl px-3 py-3 bg-[#e9f5ec] text-[11.5px] font-semibold text-[#1f2937] truncate">
+              창업을 준비 중이라…
+            </div>
+            <div class="rounded-xl px-3 py-3 bg-[#eef1f6] text-[11.5px] font-semibold text-[#1f2937] truncate">
+              혼자 살아도 든든하…
+            </div>
+            <div class="rounded-xl px-3 py-3 bg-[#e8f2fc] text-[11.5px] font-semibold text-[#1f2937] truncate">
+              양육 부담을 줄일 수 …
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Navigation Bar -->
+      <nav class="bg-white border-t border-[#e5e7eb] rounded-t-3xl px-2 pt-2.5 pb-1.5 grid grid-cols-4 gap-1 shrink-0 shadow-[0_-4px_16px_rgba(15,23,42,0.04)]" aria-label="정부24 하단 메뉴">
+        <button type="button" data-gov-shortcut="내지갑" class="gov-shortcut-btn flex flex-col items-center gap-1 text-[10.5px] font-medium text-[#111827] py-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="7.5" r="3.5"></circle>
+            <path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path>
+          </svg>
+          <span>내지갑</span>
+        </button>
+        <button type="button" data-gov-shortcut="주제별 보기" class="gov-shortcut-btn flex flex-col items-center gap-1 text-[10.5px] font-medium text-[#374151] py-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 4.5h6"></path>
+            <path d="M9 4.5a1.5 1.5 0 0 1 3 0 1.5 1.5 0 0 1 3 0"></path>
+            <path d="M12 18.5H7.5A2.5 2.5 0 0 1 5 16V7.5A2.5 2.5 0 0 1 7.5 5h9A2.5 2.5 0 0 1 19 7.5V12"></path>
+            <circle cx="16.5" cy="16.5" r="2.5"></circle>
+            <path d="m18.5 18.5 1.5 1.5"></path>
+          </svg>
+          <span>주제별 보기</span>
+        </button>
+        <button type="button" data-gov-shortcut="문서진위확인" class="gov-shortcut-btn flex flex-col items-center gap-1 text-[10.5px] font-medium text-[#374151] py-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="6" width="8.5" height="12" rx="2.5"></rect>
+            <circle cx="6.8" cy="12" r="0.6" fill="currentColor" stroke="none"></circle>
+            <circle cx="9.6" cy="12" r="0.6" fill="currentColor" stroke="none"></circle>
+            <path d="M15.5 3.5v17"></path>
+          </svg>
+          <span>문서진위확인</span>
+        </button>
+        <button type="button" data-gov-shortcut="혜택알림" class="gov-shortcut-btn flex flex-col items-center gap-1 text-[10.5px] font-medium text-[#374151] py-0.5">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="6.5" width="16" height="3.5" rx="1"></rect>
+            <path d="M5.5 10v8.5A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5V10"></path>
+            <path d="M12 6.5V20"></path>
+            <path d="M12 6.5c-1.5 0-3.5-1-3.5-2.3 0-.9.7-1.5 1.5-1.5 1.1 0 1.8 1.5 2 3.8Z"></path>
+            <path d="M12 6.5c1.5 0 3.5-1 3.5-2.3 0-.9-.7-1.5-1.5-1.5-1.1 0-1.8 1.5-2 3.8Z"></path>
+          </svg>
+          <span>혜택알림</span>
+        </button>
+        <div class="col-span-4 flex justify-center pt-2 pb-0.5">
+          <span class="w-28 h-1 rounded-full bg-[#4b5563]"></span>
+        </div>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div class="w-full max-w-[340px] bg-white rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[16px] font-bold text-[#14171f]">정보 수정</h3>
+        <button id="closeModalBtn" type="button" class="text-[#6b7280] hover:text-[#14171f] text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3 text-[13px]">
+        <div>
+          <label id="labelName" class="block text-[#4b5563] mb-1">이름</label>
+          <input id="inputName" type="text" class="w-full px-3 py-2 border border-[#d1d5db] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#14171f]" />
+        </div>
+        <div>
+          <label id="labelIdNumber" class="block text-[#4b5563] mb-1">번호</label>
+          <input id="inputIdNumber" type="text" class="w-full px-3 py-2 border border-[#d1d5db] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#14171f]" />
+        </div>
+        <div>
+          <label id="labelAddress" class="block text-[#4b5563] mb-1">주소</label>
+          <input id="inputAddress" type="text" class="w-full px-3 py-2 border border-[#d1d5db] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#14171f]" />
+        </div>
+        <div>
+          <label id="labelIssueDate" class="block text-[#4b5563] mb-1">발급일</label>
+          <input id="inputIssueDate" type="text" class="w-full px-3 py-2 border border-[#d1d5db] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#14171f]" />
+        </div>
+        <div>
+          <label id="labelIssuer" class="block text-[#4b5563] mb-1">발급기관</label>
+          <input id="inputIssuer" type="text" class="w-full px-3 py-2 border border-[#d1d5db] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#14171f]" />
+        </div>
+        <div>
+          <label for="inputGovBrand" class="block text-[#4b5563] mb-1">정부24 로고 이름</label>
+          <input id="inputGovBrand" type="text" placeholder="예: 정부24" class="w-full px-3 py-2 border border-[#d1d5db] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#14171f]" />
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button id="cancelEditBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#f3f4f6] text-[#374151] text-[13px] font-semibold">취소</button>
+        <button id="saveEditBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#14171f] text-white text-[13px] font-semibold">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Brand Name Modal -->
+  <div id="brandNameModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div class="w-full max-w-[300px] bg-white rounded-3xl shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[15px] font-bold text-[#14171f]">헤더 이름 변경</h3>
+        <button id="closeBrandModalBtn" type="button" class="text-[#6b7280] hover:text-[#14171f] text-xl leading-none">&times;</button>
+      </div>
+      <div>
+        <label for="quickBrandInput" class="block text-[12px] text-[#4b5563] mb-1">표시할 이름</label>
+        <input id="quickBrandInput" type="text" placeholder="예: 홍길동" class="w-full px-3 py-2 border border-[#d1d5db] rounded-xl text-[13px] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8]" />
+      </div>
+      <div class="flex gap-2">
+        <button id="cancelBrandModalBtn" type="button" class="flex-1 py-2 rounded-xl bg-[#f3f4f6] text-[#374151] text-[13px] font-semibold">취소</button>
+        <button id="saveBrandModalBtn" type="button" class="flex-1 py-2 rounded-xl bg-[#1d4ed8] text-white text-[13px] font-semibold">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cardData = {
+      name: '홍길동',
+      idNumber: '070424-3286453',
+      address: '대전광역시 서구',
+      issueDate: '2026년 2월 3일',
+      issuer: '대전광역시청',
+      govBrand: '정부24',
+      masked: false,
+      photoSrc: ''
+    };
+
+    const state = {
+      showingQr: false,
+      remainingSeconds: 60,
+      totalSeconds: 60
+    };
+
+    const displayName = document.getElementById('displayName');
+    const idNumberText = document.getElementById('idNumberText');
+    const addressText = document.getElementById('addressText');
+    const issueDateText = document.getElementById('issueDateText');
+    const issuerText = document.getElementById('issuerText');
+
+    const qrIdText = document.getElementById('qrIdText');
+    const qrAddressText = document.getElementById('qrAddressText');
+    const qrIssueDateText = document.getElementById('qrIssueDateText');
+    const qrIssuerText = document.getElementById('qrIssuerText');
+
+    const detailsView = document.getElementById('detailsView');
+    const qrView = document.getElementById('qrView');
+    const toggleQrBtn = document.getElementById('toggleQrBtn');
+
+    const maskToggleBtn = document.getElementById('maskToggleBtn');
+    const maskToggleThumb = document.getElementById('maskToggleThumb');
+
+    const timerBar = document.getElementById('timerBar');
+    const timerText = document.getElementById('timerText');
+
+    const photoUploadTrigger = document.getElementById('photoUploadTrigger');
+    const photoInput = document.getElementById('photoInput');
+    const profileImage = document.getElementById('profileImage');
+    const photoPlaceholder = document.getElementById('photoPlaceholder');
+
+    const editModal = document.getElementById('editModal');
+    const openEditBtn = document.getElementById('openEditBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const saveEditBtn = document.getElementById('saveEditBtn');
+
+    const backBtn = document.getElementById('backBtn');
+    const mobileIdScreen = document.getElementById('mobileIdScreen');
+    const pinLockScreen = document.getElementById('pinLockScreen');
+    const pinBackBtn = document.getElementById('pinBackBtn');
+    const pinTitleText = document.getElementById('pinTitleText');
+    const pinSubText = document.getElementById('pinSubText');
+    const pinErrorText = document.getElementById('pinErrorText');
+    const pinClearAllBtn = document.getElementById('pinClearAllBtn');
+    const pinKeypad = document.getElementById('pinKeypad');
+    const pinDots = Array.from(document.querySelectorAll('#pinLockScreen .pin-dot'));
+    const gov24Screen = document.getElementById('gov24Screen');
+    const gov24BackToCardBtn = document.getElementById('gov24BackToCardBtn');
+    const gov24BrandText = document.getElementById('gov24BrandText');
+    const govBrandGearBtn = document.getElementById('govBrandGearBtn');
+    const brandNameModal = document.getElementById('brandNameModal');
+    const quickBrandInput = document.getElementById('quickBrandInput');
+    const closeBrandModalBtn = document.getElementById('closeBrandModalBtn');
+    const cancelBrandModalBtn = document.getElementById('cancelBrandModalBtn');
+    const saveBrandModalBtn = document.getElementById('saveBrandModalBtn');
+
+    const PIN_STORAGE_KEY = 'gov24_mobile_id_pin';
+    const pinState = {
+      input: '',
+      digits: ['6', '8', '2', '4', '9', '1', '3', '0', '7', '5'],
+      highlightedDigits: new Set()
+    };
+
+    const clearPinHighlight = () => {
+      if (pinState.highlightedDigits.size === 0) return;
+      pinState.highlightedDigits.clear();
+      renderPinKeypad();
+    };
+
+    const resetPinInput = () => {
+      pinState.input = '';
+      pinState.highlightedDigits.clear();
+      pinErrorText.textContent = '';
+      renderPinDots(false);
+      renderPinKeypad();
+    };
+
+    pinClearAllBtn.addEventListener('click', resetPinInput);
+
+    const renderPinDots = (isError = false) => {
+      pinDots.forEach((dot, idx) => {
+        const filled = idx < pinState.input.length;
+        dot.classList.remove('bg-[#9ca3af]', 'bg-[#111827]', 'bg-[#dc2626]');
+        if (isError) {
+          dot.classList.add('bg-[#dc2626]');
+        } else if (filled) {
+          dot.classList.add('bg-[#111827]');
+        } else {
+          dot.classList.add('bg-[#9ca3af]');
+        }
+      });
+    };
+
+    const shuffleDigits = () => {
+      const digits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+      for (let i = digits.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [digits[i], digits[j]] = [digits[j], digits[i]];
+      }
+      pinState.digits = digits;
+    };
+
+    const renderPinKeypad = () => {
+      const digits = pinState.digits;
+      const layout = [
+        digits[0], digits[1], digits[2],
+        digits[3], digits[4], digits[5],
+        digits[6], digits[7], digits[8],
+        'backspace', digits[9], 'shuffle'
+      ];
+
+      pinKeypad.innerHTML = '';
+      layout.forEach((key) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        if (key === 'shuffle') {
+          btn.setAttribute('aria-label', '키패드 재배열');
+          btn.className = 'h-16 bg-white text-[#9ca3af] hover:bg-[#f9fafb] transition flex items-center justify-center';
+          btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"></path><path d="M4 20 21 3"></path><path d="M21 16v5h-5"></path><path d="M15 15l6 6"></path><path d="M4 4l5 5"></path></svg>';
+          btn.addEventListener('click', () => {
+            shuffleDigits();
+            resetPinInput();
+          });
+        } else if (key === 'backspace') {
+          btn.setAttribute('aria-label', '지우기');
+          btn.className = 'h-16 bg-white text-[#9ca3af] hover:bg-[#f9fafb] transition flex items-center justify-center';
+          btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"></path><path d="m18 9-6 6"></path><path d="m12 9 6 6"></path></svg>';
+          btn.addEventListener('click', () => {
+            pinState.input = pinState.input.slice(0, -1);
+            pinState.highlightedDigits.clear();
+            pinErrorText.textContent = '';
+            renderPinDots(false);
+            renderPinKeypad();
+          });
+        } else {
+          const isHighlighted = pinState.highlightedDigits.has(key);
+          btn.textContent = key;
+          btn.className = isHighlighted
+            ? 'h-16 bg-[#e5e7eb] text-[#111827] text-[22px] font-medium flex items-center justify-center select-none'
+            : 'h-16 bg-white text-[#111827] text-[22px] font-medium hover:bg-[#f9fafb] flex items-center justify-center select-none';
+
+          const onPressStart = (e) => {
+            e.preventDefault();
+            handlePinDigit(key);
+          };
+
+          btn.addEventListener('pointerdown', onPressStart);
+          btn.addEventListener('pointerup', clearPinHighlight);
+          btn.addEventListener('pointercancel', clearPinHighlight);
+          btn.addEventListener('pointerleave', clearPinHighlight);
+          btn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handlePinDigit(key);
+            }
+          });
+          btn.addEventListener('keyup', clearPinHighlight);
+        }
+
+        pinKeypad.appendChild(btn);
+      });
+    };
+
+    window.addEventListener('pointerup', clearPinHighlight);
+    window.addEventListener('pointercancel', clearPinHighlight);
+    window.addEventListener('blur', clearPinHighlight);
+
+    const pickRandomDecoyDigit = (pressedDigit) => {
+      const candidates = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].filter((d) => d !== pressedDigit);
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    };
+
+    const handlePinDigit = (digit) => {
+      if (pinState.input.length >= 6) return;
+      pinState.input += digit;
+      pinErrorText.textContent = '';
+
+      // 누른 숫자와 나머지 숫자 중 무작위 1개를 함께 검은색으로 강조
+      const decoy = pickRandomDecoyDigit(digit);
+      pinState.highlightedDigits = new Set([digit, decoy]);
+
+      renderPinDots(false);
+      renderPinKeypad();
+
+      if (pinState.input.length >= 6) {
+        window.setTimeout(() => {
+          pinState.input = '';
+          pinState.highlightedDigits.clear();
+          showMobileIdScreen();
+        }, 180);
+      }
+    };
+
+    const openPinLockScreen = () => {
+      pinState.input = '';
+      pinState.highlightedDigits.clear();
+      pinErrorText.textContent = '';
+      pinTitleText.textContent = '모바일 신분증 앱 비밀번호\n6자리를 입력하세요';
+
+      shuffleDigits();
+      gov24Screen.classList.add('hidden');
+      mobileIdScreen.classList.add('hidden');
+      pinLockScreen.classList.remove('hidden');
+      document.title = 'PASS - 비밀번호 입력';
+      renderPinDots(false);
+      renderPinKeypad();
+    };
+
+    const openBrandModal = () => {
+      quickBrandInput.value = cardData.govBrand || '';
+      brandNameModal.classList.remove('hidden');
+      quickBrandInput.focus();
+    };
+
+    const closeBrandModal = () => {
+      brandNameModal.classList.add('hidden');
+    };
+
+    govBrandGearBtn.addEventListener('click', openBrandModal);
+    closeBrandModalBtn.addEventListener('click', closeBrandModal);
+    cancelBrandModalBtn.addEventListener('click', closeBrandModal);
+    saveBrandModalBtn.addEventListener('click', () => {
+      cardData.govBrand = quickBrandInput.value.trim() || '정부24';
+      closeBrandModal();
+      render();
+    });
+    quickBrandInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        saveBrandModalBtn.click();
+      }
+    });
+
+    const showGov24Screen = () => {
+      pinLockScreen.classList.add('hidden');
+      mobileIdScreen.classList.add('hidden');
+      gov24Screen.classList.remove('hidden');
+      document.title = `${cardData.govBrand || '정부24'} - 메인화면`;
+    };
+
+    const showMobileIdScreen = () => {
+      gov24Screen.classList.add('hidden');
+      pinLockScreen.classList.add('hidden');
+      mobileIdScreen.classList.remove('hidden');
+      document.title = '모바일 신분증 - 주민등록증';
+    };
+
+    backBtn.addEventListener('click', showGov24Screen);
+    pinBackBtn.addEventListener('click', showGov24Screen);
+    gov24BackToCardBtn.addEventListener('click', openPinLockScreen);
+
+    document.querySelectorAll('.gov-shortcut-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const label = btn.dataset.govShortcut;
+        if (label === '모바일 신분증' || label === '신분증') {
+          openPinLockScreen();
+        }
+      });
+    });
+
+    const formatIdNumber = (raw, masked) => {
+      if (!masked) return raw;
+      const parts = raw.split('-');
+      if (parts.length === 2) {
+        return `${parts[0]}-${parts[1][0]}${'*'.repeat(Math.max(0, parts[1].length - 1))}`;
+      }
+      return raw.slice(0, 6) + '*******';
+    };
+
+    const renderGovBrand = () => {
+      const brand = (cardData.govBrand || '정부24').trim();
+      if (brand === '정부24') {
+        gov24BrandText.innerHTML = '정부<span class="text-[#1d4ed8]">24</span>';
+      } else {
+        gov24BrandText.textContent = brand;
+      }
+    };
+
+    const render = () => {
+      const formattedId = formatIdNumber(cardData.idNumber, cardData.masked);
+
+      document.title = '모바일 신분증 - 주민등록증';
+      displayName.textContent = cardData.name;
+      idNumberText.textContent = formattedId;
+      addressText.textContent = cardData.address;
+      issueDateText.textContent = cardData.issueDate;
+      issuerText.textContent = cardData.issuer;
+
+      qrIdText.textContent = formattedId;
+      qrAddressText.textContent = cardData.address;
+      qrIssueDateText.textContent = cardData.issueDate;
+      qrIssuerText.textContent = cardData.issuer;
+
+      if (cardData.photoSrc) {
+        profileImage.src = cardData.photoSrc;
+        profileImage.classList.remove('hidden');
+        photoPlaceholder.classList.add('hidden');
+      } else {
+        profileImage.src = '';
+        profileImage.classList.add('hidden');
+        photoPlaceholder.classList.remove('hidden');
+      }
+
+      maskToggleBtn.setAttribute('aria-checked', String(cardData.masked));
+      maskToggleThumb.classList.toggle('translate-x-5', cardData.masked);
+      maskToggleThumb.classList.toggle('translate-x-0', !cardData.masked);
+
+      renderGovBrand();
+
+      detailsView.classList.toggle('hidden', state.showingQr);
+      qrView.classList.toggle('hidden', !state.showingQr);
+      toggleQrBtn.textContent = state.showingQr ? '상세정보 표시' : 'QR 정보 표시';
+    };
+
+    maskToggleBtn.addEventListener('click', () => {
+      cardData.masked = !cardData.masked;
+      render();
+    });
+
+    toggleQrBtn.addEventListener('click', () => {
+      state.showingQr = !state.showingQr;
+      if (state.showingQr) {
+        state.remainingSeconds = state.totalSeconds;
+        timerBar.style.width = '100%';
+        timerText.textContent = `${state.remainingSeconds} 초`;
+      }
+      render();
+    });
+
+    setInterval(() => {
+      if (!state.showingQr) return;
+      state.remainingSeconds = state.remainingSeconds <= 1 ? state.totalSeconds : state.remainingSeconds - 1;
+      const pct = (state.remainingSeconds / state.totalSeconds) * 100;
+      timerBar.style.width = `${pct}%`;
+      timerText.textContent = `${state.remainingSeconds} 초`;
+    }, 1000);
+
+    photoUploadTrigger.addEventListener('click', () => photoInput.click());
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        cardData.photoSrc = ev.target.result;
+        render();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const openModal = () => {
+      document.getElementById('labelIdNumber').textContent = '번호';
+      document.getElementById('labelAddress').textContent = '주소';
+      document.getElementById('inputName').value = cardData.name;
+      document.getElementById('inputIdNumber').value = cardData.idNumber;
+      document.getElementById('inputAddress').value = cardData.address;
+      document.getElementById('inputIssueDate').value = cardData.issueDate;
+      document.getElementById('inputIssuer').value = cardData.issuer;
+      document.getElementById('inputGovBrand').value = cardData.govBrand;
+      editModal.classList.remove('hidden');
+    };
+
+    const closeModal = () => editModal.classList.add('hidden');
+
+    openEditBtn.addEventListener('click', openModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    cancelEditBtn.addEventListener('click', closeModal);
+
+    saveEditBtn.addEventListener('click', () => {
+      cardData.name = document.getElementById('inputName').value.trim() || '홍길동';
+      cardData.idNumber = document.getElementById('inputIdNumber').value.trim() || '070424-3286453';
+      cardData.address = document.getElementById('inputAddress').value.trim() || '대전광역시 서구';
+      cardData.issueDate = document.getElementById('inputIssueDate').value.trim() || '2026년 2월 3일';
+      cardData.issuer = document.getElementById('inputIssuer').value.trim() || '대전광역시청';
+      cardData.govBrand = document.getElementById('inputGovBrand').value.trim() || '정부24';
+      closeModal();
+      render();
+    });
+
+    showGov24Screen();
+    render();
+  </script>
+</body>
+</html>
